@@ -77,7 +77,7 @@ h1{text-align:center;font-size:28px;margin:8px 0 2px;color:#a21caf;text-shadow:0
 .ok{background:linear-gradient(135deg,#4ade80,#16a34a);color:#fff;box-shadow:0 3px 0 #166534}
 .stars{text-align:center;font-size:30px;min-height:38px}
 /* hand */
-.hand{display:flex;flex-wrap:wrap;gap:10px 8px;justify-content:center;margin:8px 0 34px}
+.hand{display:flex;flex-wrap:wrap;gap:10px 8px;justify-content:flex-start;margin:8px 0 34px}
 .hbox{position:relative;width:120px;height:170px;background:#fff;border-radius:16px;border:3px solid #f0abfc;touch-action:none}
 .hbox canvas{width:100%;height:100%;display:block;border-radius:13px;touch-action:none}
 .hbox .x{position:absolute;top:-12px;left:-12px;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid #f0abfc;font-size:15px;color:#9f1239;padding:0}
@@ -152,9 +152,26 @@ const BASE_V=['\u05B8','\u05B7','\u05B6','\u05B5','\u05B4','\u05B9','\u05BB','\u
 const KEYS=['א','בּ','ב','ג','ד','ה','ו','וּ','וֹ','ז','ח','ט','י','כּ','כ','ך','ל','מ','ם','נ','ן','ס','ע','פּ','פ','ף','צ','ץ','ק','ר','ש','ת'];
 const FIN={'ם':'מ','ן':'נ','ך':'כ','ף':'פ','ץ':'צ'};
 const DG=new Set(['ב','כ','פ','ו']);
-const PRAISE=['כָּל הַכָּבוֹד!','מְדֻיָּק!','אַלּוּפָה!','נְסִיכָה שֶׁל מִלִּים!','יוֹפִי!','מַדְהִים!','וָאוּ, אֵיזֶה יֹפִי!'];
+const PRAISE=['כָּל הַכָּבוֹד!','מְדֻיָּק!','@@A','@@B','יוֹפִי!','מַדְהִים!','וָאוּ, אֵיזֶה יֹפִי!'];
 const ICONS=['🌸','💖','👑','✨','🦄','🌈','💎','🎀'];
 
+const AVS=[{e:'👸',g:'f',t:'נְסִיכָה'},{e:'🧚‍♀️',g:'f',t:'פֵּיָה'},{e:'🦄',g:'f',t:'חַד־קַרְנִית'},{e:'🦸‍♀️',g:'f',t:'גִּבּוֹרַת־עַל'},{e:'🤴',g:'m',t:'נָסִיךְ'},{e:'🦸',g:'m',t:'גִּבּוֹר־עַל'},{e:'🐉',g:'m',t:'דְּרָקוֹן'},{e:'🚀',g:'m',t:'אַסְטְרוֹנָאוּט'}];
+const PKEY='wk-profile';
+let P=(()=>{let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
+ if(!p&&localStorage.getItem('eve-dict-v1')){p={name:'איב',nik:'אִיב',av:'👸',g:'f'};localStorage.setItem(PKEY,JSON.stringify(p))}
+ return p})();
+function gx(f,m){return P&&P.g==='m'?m:f}
+function pav(){return AVS.find(a=>a.e===(P&&P.av))||AVS[0]}
+function pname(){return P?(P.nik||P.name):''}
+let _ob=null;
+function onboard(change){_ob={av:(P&&P.av)||'',name:(P&&P.name)||''};
+ app.innerHTML=(change?'<div class="top"><button class="iconbtn" onclick="home()">➡️</button><span></span></div>':'')+`<h1>👑 ${change?'מִי אַתֶּם?':'בְּרוּכִים הַבָּאִים!'} 👑</h1><div class="card"><label style="font-weight:700;font-size:20px">מַה הַשֵּׁם שֶׁלָּךְ?</label><input type="text" id="obn" maxlength="14" value="${esc(_ob.name)}" placeholder="כִּתְבוּ אֶת הַשֵּׁם" style="width:100%;font-size:26px;padding:10px;border-radius:14px;border:3px solid #f0abfc;margin:8px 0;text-align:center" oninput="_ob.name=this.value;obChk()"></div>
+ <div class="card"><div style="font-weight:700;font-size:20px;margin-bottom:6px">בַּחֲרוּ דְּמוּת</div><div class="sgrid" id="obg">${AVS.map(a=>`<button class="st" data-e="${a.e}" onclick="obPick('${a.e}')" style="border:4px solid ${a.e===_ob.av?'#f59e0b':'transparent'}">${a.e}<div style="font-size:13px">${a.t}</div></button>`).join('')}</div></div>
+ <button class="big" id="obgo" onclick="obDone()">🚀 יוֹצְאִים לַדֶּרֶךְ</button>`;obChk()}
+function obChk(){const b=$('#obgo');if(b){const ok=_ob.name.trim()&&_ob.av;b.style.opacity=ok?1:.4}}
+function obPick(e){_ob.av=e;document.querySelectorAll('#obg .st').forEach(b=>b.style.borderColor=b.dataset.e===e?'#f59e0b':'transparent');obChk()}
+function obDone(){const n=_ob.name.trim();if(!n||!_ob.av)return;const a=AVS.find(x=>x.e===_ob.av);
+ const old=P;P={name:n,av:a.e,g:a.g};if(old&&old.name===n&&old.nik)P.nik=old.nik;localStorage.setItem(PKEY,JSON.stringify(P));home()}
 let S=load();
 function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  s=s||{};s.lists=s.lists||[];s.removed=s.removed||[];s.stats=s.stats||{};s.stars=s.stars||0;s.seenSt=s.seenSt||0;
@@ -185,7 +202,7 @@ function explain(T,G,reveal){
   if(letKey(t)!==letKey(g)){
    if(FIN[g.l]&&FIN[g.l]===t.l)return 'בְּסוֹף מִלָּה כּוֹתְבִים '+g.l+' סוֹפִית';
    if(FIN[t.l]&&FIN[t.l]===g.l)return 'הָאוֹת '+t.l+' בָּאָה רַק בְּסוֹף מִלָּה';
-   if(t.l===g.l)return reveal?(g.d?'צָרִיךְ '+g.l+'ּ עִם נְקֻדָּה בְּתוֹכָהּ':'כָּאן '+g.l+' בְּלִי נְקֻדָּה'):'שִׂימִי לֵב לַנְּקֻדָּה בְּתוֹךְ הָאוֹת';
+   if(t.l===g.l)return reveal?(g.d?'צָרִיךְ '+g.l+'ּ עִם נְקֻדָּה בְּתוֹכָהּ':'כָּאן '+g.l+' בְּלִי נְקֻדָּה'):gx('שִׂימִי','שִׂים')+' לֵב לַנְּקֻדָּה בְּתוֹךְ הָאוֹת';
    if(sameSound(t,g))return reveal?'נִשְׁמָע אוֹתוֹ דָּבָר, אֲבָל כָּאן כּוֹתְבִים '+cstr({l:g.l,d:g.d,v:''}):'יֵשׁ אוֹת אַחֶרֶת שֶׁנִּשְׁמַעַת אוֹתוֹ דָּבָר 🤔';
    return reveal?'כָּאן צְרִיכָה לִהְיוֹת הָאוֹת '+cstr({l:g.l,d:g.d,v:''}):'הָאוֹת הָאֲדֻמָּה לֹא נְכוֹנָה';}
   if(nv(t.v)!==nv(g.v)){
@@ -244,9 +261,9 @@ function header(back){return `<div class="top">${back?`<button class="iconbtn" o
 /* ====== HOME ====== */
 function home(){G=null;const f=freshList();
  app.innerHTML=`<div class="top"><button class="iconbtn" onclick="gate()" title="להורים">🔒</button><span class="pill">⭐ ${S.stars}</span><button class="iconbtn" onclick="stickers()">🎀</button></div>
- <h1>👑 מַמְלֶכֶת הַמִּלִּים שֶׁל אִיב 👑</h1>
- <div class="princess">👸</div>
- <div class="bubble">${rnd(['בּוֹאִי נִתְאַמֵּן, נְסִיכָה!','הַיּוֹם נַאֲסֹף כּוֹכָבִים ⭐','מוּכָנָה לְהַכְתָּבָה?','כָּל מִלָּה – עוֹד יַהֲלוֹם 💎'])}</div>
+ <h1>👑 מַמְלֶכֶת הַמִּלִּים שֶׁל ${esc(pname())} 👑</h1>
+ <div class="princess">${pav().e}</div>
+ <div class="bubble">${rnd([gx('בּוֹאִי','בּוֹא')+' נִתְאַמֵּן, '+pav().t+'!','הַיּוֹם נַאֲסֹף כּוֹכָבִים ⭐',gx('מוּכָנָה','מוּכָן')+' לְהַכְתָּבָה?','כָּל מִלָּה – עוֹד יַהֲלוֹם 💎'])}</div>
  ${f?`<div class="newcard">✨ יֵשׁ מִלִּים חֲדָשׁוֹת! ✨</div>`:''}
  <div class="modes">
   <button class="mode m0" onclick="start('hand')"><span class="em">✍️</span><span>כּוֹתְבִים בַּיָּד<small>שׁוֹמְעִים וְכוֹתְבִים בָּאֶצְבַּע</small></span></button>
@@ -276,7 +293,7 @@ function nextWord(first){if(!first)G.i++;if(G.i>=G.words.length)return finish();
 function vowelSet(){const s=new Set(BASE_V);G.words.forEach(w=>parse(w).forEach(c=>{if(c.v)s.add(c.v)}));return [...s]}
 function renderGame(){const w=G.words[G.i];
  const prog=G.words.map((_,i)=>`<i class="${i<G.i?'done':i===G.i?'cur':''}"></i>`).join('');
- const tiles=G.typed.length?G.typed.map((c,i)=>`<div class="tile word ${G.marks?G.marks[i]:''} ${G.sel===i?'sel':''}" onclick="tapTile(${i})">${esc(cstr(c))||'&nbsp;'}</div>`).join(''):`<span class="ph">${G.mode==='scr'?'לַחֲצִי עַל הָאוֹתִיּוֹת לְפִי הַסֵּדֶר':'כָּאן תּוֹפִיעַ הַמִּלָּה שֶׁלָּךְ'}</span>`;
+ const tiles=G.typed.length?G.typed.map((c,i)=>`<div class="tile word ${G.marks?G.marks[i]:''} ${G.sel===i?'sel':''}" onclick="tapTile(${i})">${esc(cstr(c))||'&nbsp;'}</div>`).join(''):`<span class="ph">${G.mode==='scr'?gx('לַחֲצִי','לְחַץ')+' עַל הָאוֹתִיּוֹת לְפִי הַסֵּדֶר':'כָּאן תּוֹפִיעַ הַמִּלָּה '+gx('שֶׁלָּךְ','שֶׁלְּךָ')}</span>`;
  let pad='';
  if(G.mode==='dict'&&!G.done){
   const base=(G.sel>=0?G.typed[G.sel]:G.typed[G.typed.length-1]);const bl=base?base.l+(base.d&&DG.has(base.l)?'\u05BC':''):'◌';
@@ -289,7 +306,7 @@ function renderGame(){const w=G.words[G.i];
  if(G.mode==='hand'&&!G.done)pad=`<div class="acts"><button class="del" onclick="handUndo()">↩️ בִּטּוּל</button><button class="hint" onclick="peek()">💡 הֲצָצָה</button><button class="ok" onclick="handCheck()">✓ בְּדִיקָה</button></div>`;
  if(G.mode==='hand'&&G.done)pad=`<div class="stars">${'⭐'.repeat(G.got)}</div><button class="big green" onclick="sfx.tap();nextWord()">${G.i+1<G.words.length?'לַמִּלָּה הַבָּאָה ⬅':'סִיּוּם 🎉'}</button>`;
  app.innerHTML=header('home()')+`<div class="prog">${prog}</div>
- <div class="listen"><button class="speak" onclick="speakWord(G.words[G.i])">🔊 שִׁמְעִי</button><button class="speak sm" onclick="speakWord(G.words[G.i],true)">🐢 לְאַט</button></div>
+ <div class="listen"><button class="speak" onclick="speakWord(G.words[G.i])">🔊 ${gx('שִׁמְעִי','שְׁמַע')}</button><button class="speak sm" onclick="speakWord(G.words[G.i],true)">🐢 לְאַט</button></div>
  ${(G.revealed||G.peek||G.mode==='scr'&&G.tries>0||G.done)?`<div class="show word">${esc(w)}</div>`:''}
  ${G.mode==='hand'?`<div class="hand" id="hand"></div>`:`<div class="answer">${tiles}</div>`}
  <div class="msg ${G.done?'okm':'nom'}">${esc(G.msg)}</div>${pad}`;
@@ -308,29 +325,29 @@ function back(){if(G.done)return;sfx.tap();G.marks=null;G.msg='';
 function poolTap(j){if(G.done)return;const p=G.pool[j];if(p.used)return;sfx.tap();p.used=true;G.typed.push(p.c);G.marks=null;G.msg='';renderGame();
  if(G.typed.length===G.target.length)setTimeout(check,250)}
 function hint(){if(G.done)return;const T=G.target;let i=0;while(i<T.length&&G.typed[i]&&cmpCell(G.typed[i],T[i])==='good')i++;
- if(i>=T.length){G.msg='הַכֹּל נָכוֹן – לַחֲצִי בְּדִיקָה ✓';return renderGame()}
- G.typed=G.typed.slice(0,i);G.typed.push({...T[i]});G.hints++;G.sel=-1;G.marks=null;G.msg='עָזַרְתִּי לָךְ בְּאוֹת אַחַת 💡';sfx.tap();renderGame()}
+ if(i>=T.length){G.msg='הַכֹּל נָכוֹן – '+gx('לַחֲצִי','לְחַץ')+' בְּדִיקָה ✓';return renderGame()}
+ G.typed=G.typed.slice(0,i);G.typed.push({...T[i]});G.hints++;G.sel=-1;G.marks=null;G.msg='עָזַרְתִּי '+gx('לָךְ','לְךָ')+' בְּאוֹת אַחַת 💡';sfx.tap();renderGame()}
 function check(){if(G.done||!G.typed.length)return;const T=G.target,Y=G.typed;
  G.marks=Y.map((c,i)=>cmpCell(c,T[i]));const ok=Y.length===T.length&&G.marks.every(m=>m==='good');G.sel=-1;
  const w=G.words[G.i],s=st(w);
  if(ok){G.done=true;const max=G.revealed?1:(G.tries===0?3:2);G.got=Math.max(1,max-G.hints);S.stars+=G.got;G.earned+=G.got;
   s.a++;if(G.tries===0&&!G.hints){s.f++;s.k++}else{s.k=0}save();G.results.push({w,got:G.got});
-  G.msg=rnd(PRAISE);sfx.ok();confetti(G.got*8);cheer(G.msg);return renderGame()}
+  G.msg=rnd(PRAISE).replace('@@A',gx('אַלּוּפָה!','אַלּוּף!')).replace('@@B',gx('נְסִיכָה שֶׁל מִלִּים!','גִּבּוֹר שֶׁל מִלִּים!'));sfx.ok();confetti(G.got*8);cheer(G.msg);return renderGame()}
  G.tries++;if(G.tries===1){s.m++;s.k=0;save()}sfx.no();
- if(G.mode==='scr'){G.msg='כִּמְעַט! הִנֵּה הַמִּלָּה – נַסִּי שׁוּב 💪';G.revealed=true;G.typed=[];G.pool.forEach(p=>p.used=false);G.marks=null;renderGame();speakWord(w);return}
- if(G.tries===1){G.msg='כִּמְעַט! '+explain(Y,T,false);cheer('כִּמְעַט! נַסִּי שׁוּב');}
- else{G.revealed=true;G.msg=explain(Y,T,true)+' – עַכְשָׁו כִּתְבִי שׁוּב';G.typed=[];G.marks=null;G.boxes=[{s:[]}];G.order=[];speakWord(w)}
+ if(G.mode==='scr'){G.msg='כִּמְעַט! הִנֵּה הַמִּלָּה – '+gx('נַסִּי','נַסֵּה')+' שׁוּב 💪';G.revealed=true;G.typed=[];G.pool.forEach(p=>p.used=false);G.marks=null;renderGame();speakWord(w);return}
+ if(G.tries===1){G.msg='כִּמְעַט! '+explain(Y,T,false);cheer('כִּמְעַט! '+gx('נַסִּי','נַסֵּה')+' שׁוּב');}
+ else{G.revealed=true;G.msg=explain(Y,T,true)+' – עַכְשָׁו '+gx('כִּתְבִי','כְּתֹב')+' שׁוּב';G.typed=[];G.marks=null;G.boxes=[{s:[]}];G.order=[];speakWord(w)}
  renderGame()}
 function finish(){const prev=S.seenSt,now=Math.min(STICKERS.length,Math.floor(S.stars/PER_STICKER));S.seenSt=now;save();sfx.win();confetti(60);
  const perfect=G.results.filter(r=>r.got===3).length;
- app.innerHTML=header('home()')+`<h1>🎉 סִיַּמְתְּ! 🎉</h1><div class="princess">👸</div>
- <div class="bubble">אָסַפְתְּ ${G.earned} ⭐<br>${perfect} מִלִּים בְּלִי אַף טָעוּת!</div>
+ app.innerHTML=header('home()')+`<h1>🎉 ${gx('סִיַּמְתְּ','סִיַּמְתָּ')}! 🎉</h1><div class="princess">${pav().e}</div>
+ <div class="bubble">${gx('אָסַפְתְּ','אָסַפְתָּ')} ${G.earned} ⭐<br>${perfect} מִלִּים בְּלִי אַף טָעוּת!</div>
  <div class="card"><div class="chips">${G.results.map(r=>`<span class="chip word" style="font-size:22px">${esc(r.w)} ${'⭐'.repeat(r.got)}</span>`).join('')}</div></div>
- ${G.fresh&&!freshList()?`<div class="newcard">🏆 סִיַּמְתְּ אֶת הַמִּלִּים הַחֲדָשׁוֹת! עַכְשָׁו מְתַרְגְּלִים אֶת כָּל הַמִּלִּים</div>`:''}
+ ${G.fresh&&!freshList()?`<div class="newcard">🏆 ${gx('סִיַּמְתְּ','סִיַּמְתָּ')} אֶת הַמִּלִּים הַחֲדָשׁוֹת! עַכְשָׁו מְתַרְגְּלִים אֶת כָּל הַמִּלִּים</div>`:''}
  <div class="row"><button class="big" onclick="start('${G.mode}')">✨ עוֹד מִלִּים</button><button class="big gray" onclick="home()">🏰 הַבַּיְתָה</button></div>`;
- cheer('כָּל הַכָּבוֹד אִיב! סִיַּמְתְּ!');
+ cheer('כָּל הַכָּבוֹד '+pname()+'! '+gx('סִיַּמְתְּ','סִיַּמְתָּ')+'!');
  if(now>prev){const s=STICKERS[now-1];setTimeout(()=>{const o=document.createElement('div');o.className='overlay';o.onclick=()=>o.remove();
-  o.innerHTML=`<div class="pop"><div style="font-size:24px;font-weight:800;color:#a21caf">קִבַּלְתְּ מַדְבֵּקָה חֲדָשָׁה!</div><div class="bigst">${s}</div><button class="big">יֶשׁ! 🎀</button></div>`;document.body.appendChild(o);confetti(40);sfx.win()},900)}}
+  o.innerHTML=`<div class="pop"><div style="font-size:24px;font-weight:800;color:#a21caf">${gx('קִבַּלְתְּ','קִבַּלְתָּ')} מַדְבֵּקָה חֲדָשָׁה!</div><div class="bigst">${s}</div><button class="big">יֶשׁ! 🎀</button></div>`;document.body.appendChild(o);confetti(40);sfx.win()},900)}}
 
 /* ====== HANDWRITING ====== */
 const BW=120,BH=170,BASE=0.68*BH,TOPZ=0.17*BH;
@@ -339,6 +356,10 @@ function renderHand(){const h=$('#hand');if(!h)return;
  h.innerHTML=G.boxes.map((b,i)=>{if(G.done&&!b.s.length)return '';const k=idx.indexOf(i);const m=G.marks&&k>=0?G.marks[k]:'';const rd=G.marks&&k>=0&&G.typed[k]?esc(cstr(G.typed[k])):'';
   return `<div class="hbox ${m}"><canvas id="cv${i}" width="${BW*2}" height="${BH*2}"></canvas>${b.s.length&&!G.done?`<button class="x" onclick="clearBox(${i})">✕</button>`:''}<div class="rd word">${rd}</div></div>`}).join('');
  G.boxes.forEach((b,i)=>{const cv=$('#cv'+i);drawBox(cv,b);if(!G.done)bindBox(cv,i)})}
+function addBox(prev){const h=$('#hand');if(!h)return;const n=G.boxes.length-1;
+ const pb=h.children[prev];if(pb&&!pb.querySelector('.x')){const x=document.createElement('button');x.className='x';x.textContent='✕';x.onclick=()=>clearBox(prev);pb.appendChild(x)}
+ const d=document.createElement('div');d.className='hbox';d.innerHTML=`<canvas id="cv${n}" width="${BW*2}" height="${BH*2}"></canvas><div class="rd word"></div>`;h.appendChild(d);
+ const cv=d.firstChild;drawBox(cv,G.boxes[n]);bindBox(cv,n)}
 function drawBox(cv,b){const c=cv.getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,BW,BH);
  c.strokeStyle='#f5d0fe';c.setLineDash([5,5]);c.lineWidth=1.5;c.beginPath();c.moveTo(6,BASE);c.lineTo(BW-6,BASE);c.stroke();c.setLineDash([]);
  c.fillStyle='#f0abfc';c.font='11px sans-serif';c.textAlign='center';c.fillText('נִקּוּד',BW/2,BH-6);
@@ -348,7 +369,7 @@ function bindBox(cv,i){let cur=null;const pt=e=>{const r=cv.getBoundingClientRec
  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const [x,y]=pt(e);cur={x:[x],y:[y],t:[Date.now()]};G.boxes[i].s.push(cur);if(G.marks){G.marks=null;G.msg='';$('.msg').textContent=''}drawBox(cv,G.boxes[i])};
  cv.onpointermove=e=>{if(!cur)return;e.preventDefault();const [x,y]=pt(e);cur.x.push(x);cur.y.push(y);cur.t.push(Date.now());drawBox(cv,G.boxes[i])};
  cv.onpointerup=cv.onpointercancel=e=>{if(!cur)return;cur=null;G.order.push(i);
-  if(i===G.boxes.length-1){G.boxes.push({s:[]});renderHand()}}}
+  if(i===G.boxes.length-1){G.boxes.push({s:[]});addBox(i)}}}
 function clearBox(i){sfx.tap();G.boxes[i].s=[];G.order=G.order.filter(k=>k!==i);if(G.boxes.length>1&&i<G.boxes.length-1&&!G.boxes.slice(i+1).some(b=>b.s.length))G.boxes=G.boxes.slice(0,i+1);
  if(i<G.boxes.length-1&&G.boxes.slice(i+1).some(b=>b.s.length)){}G.marks=null;G.msg='';renderGame()}
 function handUndo(){const i=G.order.pop();if(i===undefined)return;sfx.tap();G.boxes[i].s.pop();
@@ -386,10 +407,10 @@ async function readBox(b,tgt){const B=b.s.map(bbox),small=0.12*BW;
  if(!v&&l!=='ש'&&top.some(q=>q.cx<BW*0.55))v='\u05B9';
  if(l==='ו'&&top.length&&!v)v='\u05B9';
  return {l,d,v}}
-async function handCheck(){if(G.done||G.busy)return;const boxes=G.boxes.filter(b=>b.s.length);if(!boxes.length){G.msg='כִּתְבִי אוֹת בַּמִּשְׁבֶּצֶת ✍️';return renderGame()}
+async function handCheck(){if(G.done||G.busy)return;const boxes=G.boxes.filter(b=>b.s.length);if(!boxes.length){G.msg=gx('כִּתְבִי','כְּתֹב')+' אוֹת בַּמִּשְׁבֶּצֶת ✍️';return renderGame()}
  G.busy=true;$('.msg').textContent='בּוֹדֶקֶת... ✨';
  try{G.typed=await Promise.all(boxes.map((b,i)=>readBox(b,G.target[i])))}
- catch(e){G.busy=false;G.revealed=true;G.msg='אֵין אִינְטֶרְנֶט לִבְדִיקָה – הִנֵּה הַמִּלָּה, תַּשְׁוִי בְּעַצְמֵךְ';return renderGame()}
+ catch(e){G.busy=false;G.revealed=true;G.msg='אֵין אִינְטֶרְנֶט לִבְדִיקָה – הִנֵּה הַמִּלָּה, '+gx('תַּשְׁוִי בְּעַצְמֵךְ','תַּשְׁוֶה בְּעַצְמְךָ');return renderGame()}
  G.busy=false;check()}
 
 /* ====== STICKERS ====== */
@@ -408,11 +429,12 @@ function parent(){const he=!!heVoice();
  <div class="card p"><h2>רשימות המילים</h2>${S.lists.slice().reverse().map(l=>`<div class="lst"><b>${esc(l.title)}</b> <span class="small">(${l.words.length})</span><div class="word" style="font-size:22px;margin:4px 0">${l.words.map(esc).join(' · ')}</div>
   <button class="btn" onclick="editor('${l.id}')">✏️ עריכה</button><button class="btn" onclick="recs('${l.id}')">🎙️ הקלטות</button><button class="btn red" id="dl-${l.id}" onclick="delList('${l.id}')">🗑️ מחיקה</button></div>`).join('')||'<p>אין רשימות</p>'}</div>
  <div class="card p"><h2>הגדרות</h2>
+  <button class="btn" onclick="onboard(true)">🎭 החלפת שם ודמות (כעת: ${esc(pname())} ${pav().e})</button>
   <label class="tg"><input type="checkbox" ${S.settings.strict?'checked':''} onchange="S.settings.strict=this.checked;save()">להקפיד על קמץ/פתח וצירי/סגול (כבוי = מספיק שהצליל נכון)</label>
   <label class="tg"><input type="checkbox" ${S.settings.voice?'checked':''} onchange="S.settings.voice=this.checked;save()">קול מעודד ("כל הכבוד!")</label>
-  <label class="tg">מהירות הקראה <input type="range" min="0.5" max="1.1" step="0.05" value="${S.settings.rate}" onchange="S.settings.rate=+this.value;save();say('שָׁלוֹם אִיב')" style="flex:1"></label>
+  <label class="tg">מהירות הקראה <input type="range" min="0.5" max="1.1" step="0.05" value="${S.settings.rate}" onchange="S.settings.rate=+this.value;save();say('שָׁלוֹם '+pname())" style="flex:1"></label>
   <p class="small">${he?'✅ נמצא קול עברי במכשיר.':'⚠️ לא נמצא קול עברי במכשיר – כדאי להקליט את המילים בקול שלך (🎙️ הקלטות), או להתקין "Speech Services by Google" + עברית.'}</p>
-  <button class="btn" onclick="cheer('שָׁלוֹם אִיב, בּוֹאִי נִתְאַמֵּן')">🔊 בדיקת קול</button> <span class="small">קבצי הקול המוכנים מתנגנים גם בלי קול עברי במכשיר. מילים חדשות שתוסיפי לבד – כדאי להקליט.</span></div>
+  <button class="btn" onclick="cheer('שָׁלוֹם '+pname()+', '+gx('בּוֹאִי','בּוֹא')+' נִתְאַמֵּן')">🔊 בדיקת קול</button> <span class="small">קבצי הקול המוכנים מתנגנים גם בלי קול עברי במכשיר. מילים חדשות שתוסיפי לבד – כדאי להקליט.</span></div>
  <div class="card p"><h2>התקדמות</h2>${progress()}</div>
  <div class="card p"><h2>גיבוי</h2><p class="small">העתיקי את הקוד כדי להעביר את הרשימות וההתקדמות למכשיר אחר (בלי ההקלטות).</p>
   <button class="btn" onclick="$('#bk').value=JSON.stringify({lists:S.lists,removed:S.removed,stats:S.stats,stars:S.stars,seenSt:S.seenSt,settings:S.settings});$('#bk').select()">ייצוא</button>
@@ -455,7 +477,7 @@ async function recToggle(i,id){const l=S.lists.find(l=>l.id===id),w=l.words[i],b
   mr.start()}catch(e){alert('אין גישה למיקרופון')}}
 
 /* ====== INIT ====== */
-home();
+if(P)home();else onboard();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
